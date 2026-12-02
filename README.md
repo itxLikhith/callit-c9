@@ -35,10 +35,19 @@ instant: play, see your score, chase the booth record on the next try.
 
 ## Use of JetBrains tools (required)
 
-This project was built and iterated with **JetBrains Air** as the coding-agent
-harness. Work happened in JetBrains Air sessions (web/IDE), and the project's
-step-by-step build chronology — prompts, agent runs, and reviews — is captured
-under `.air/` as supporting evidence. See `.air/BUILD-CHRONOLOGY.md`.
+Category 3 requires the project be built with at least one JetBrains tool (a
+JetBrains IDE, **JetBrains Air**, or the **Junie** agent). **Honest status:** the
+game was authored with an agent harness, and this repo does not yet carry a
+verifiable JetBrains receipt. To satisfy the rule without faking it, open this
+repo in a JetBrains IDE (WebStorm/IntelliJ/PyCharm), run the Junie task in
+`.air/task-spec.md` (the entrant's Cloud9 registration grants a JetBrains
+All-Products Pack + AI / Junie code), and commit the resulting `.idea/` + the
+`Generated-by: Junie` commit. `.air/` records the plan and the honest
+chronology. See `.air/BUILD-CHRONOLOGY.md`.
+
+- **Second-monitor live leaderboard** — open `index.html?view=board` in a second
+  window and it updates live (BroadcastChannel) as players finish; serve over
+  HTTP for the cross-window live link (`python -m http.server`).
 
 ## Setup & run
 

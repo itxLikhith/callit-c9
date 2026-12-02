@@ -1,9 +1,13 @@
-# JetBrains Air project config (evidence)
+# JetBrains Air project config (intended tool declaration)
+# NOTE: as of the initial repo state, the code was authored by an agent
+# harness that was not JetBrains Air. This file declares the JetBrains tool
+# the Category 3 rule requires; run the task in .air/task-spec.md through a
+# real JetBrains IDE + Junie so this declaration becomes backed by commits.
 name: callit
-agents:
-  - junie
-  - claude-code
+tool: jetbrains-ide
+agent: junie
 runtime: browser
 target: web
+status: pending-jetbrains-pass
 created: 2026-12-02
-note: Game authored as JetBrains Air coding-agent sessions per hackathon rules.
+updated: 2026-12-02
