@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CALL IT — a Cloud9 decision-speed game</title>
+<style>
+  :root{
+    --c9-blue:#0b1a3a; --c9-bright:#2f5bff; --c9-cyan:#37e7ff;
+    --jet:#f53a3a; --fg:#eaf2ff; --dim:#9fb1d6; --ok:#37e78a; --bad:#ff5c7a;
+    --panel:#0f2148; --panel2:#162a5c; --line:rgba(120,160,255,.22);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-user-select:none;user-select:none}
+  html,body{height:100%;background:
+    radial-gradient(1200px 700px at 80% -10%, rgba(47,91,255,.28), transparent 60%),
+    radial-gradient(900px 600px at -10% 110%, rgba(55,231,255,.14), transparent 55%),
+    var(--c9-blue);
+    color:var(--fg);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;overflow:hidden}
+  #app{width:100%;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px}
+  .screen{display:none;width:min(900px,96vw);flex-direction:column;align-items:center;gap:22px;animation:rise .4s ease both}
+  .screen.on{display:flex}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}} 
+  @keyframes pop{from{opacity:0;transform:scale(.88)}}
+  /* ---------- title ---------- */
+  h1{font-size:clamp(56px,9vw,96px);letter-spacing:6px;font-weight:900;line-height:.95;text-align:center}
+  h1 .call{color:var(--c9-cyan)}
+  h1 .it{color:var(--jet)}
+  .subtitle{margin-top:6px;color:var(--dim);letter-spacing:3px;font-size:15px;text-transform:uppercase}
+  .brand{margin-top:14px;display:flex;gap:14px;align-items:center;color:var(--dim);font-size:13px;letter-spacing:2px}
+  .brand span{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border:1px solid var(--line);border-radius:999px}
+  .dot{width:8px;height:8px;border-radius:50%}
+  .dot.c9{background:var(--c9-bright)} .dot.jb{background:var(--jet)} .dot.ok{background:var(--ok)}
+  .btn{cursor:pointer;border:none;font-weight:800;letter-spacing:1px;border-radius:14px;transition:transform .06s ease, box-shadow .2s ease;
+    padding:14px 30px;font-size:18px;background:linear-gradient(135deg,var(--c9-bright),#1e3fb0);color:#fff;box-shadow:0 8px 24px rgba(47,91,255,.35)}
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:translateY(0) scale(.97)}
+  .btn.big{font-size:24px;padding:18px 44px}
+  /* ---------- how ---------- */
+  .how-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px 30px;max-width:680px}
+  .how-card h2{font-size:20px;color:var(--c9-cyan);letter-spacing:1px;margin-bottom:16px}
+  .how-row{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px dashed var(--line)}
+  .how-num{flex:0 0 34px;height:34px;border-radius:50%;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--c9-cyan)}
+  .how-row b{display:block}
+  .how-row small{color:var(--dim)}
+  .start-row{display:flex;gap:12px;align-items:center}
+  .name-input{background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--fg);font-size:20px;font-weight:700;padding:14px 18px;width:200px;text-align:center;letter-spacing:2px;outline:none}
+  .name-input:focus{border-color:var(--c9-cyan)}
+  /* ---------- game ---------- */
+  .round-chip{font-size:15px;letter-spacing:3px;color:var(--dim);text-transform:uppercase}
+  .timerbar{width:min(760px,92vw);height:10px;border-radius:999px;background:var(--panel2);overflow:hidden}
+  .timerfill{height:100%;width:100%;background:linear-gradient(90deg,var(--ok),var(--c9-cyan));transform-origin:left;transition:transform .1s linear}
+  .prompt{font-size:clamp(22px,3.4vw,34px);font-weight:800;text-align:center;line-height:1.15;min-height:2.4em;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+  .prompt .hl{color:var(--c9-cyan)}
+  .scenario{width:min(760px,92vw);border-radius:18px;overflow:hidden;background:var(--panel);border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+  .scenario svg{display:block;width:100%;height:auto}
+  .clues{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+  .clue{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 14px;font-size:14px;color:var(--dim)}
+  .clue b{color:var(--c9-cyan)}
+  .answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;width:min(760px,92vw)}
+  .ans{cursor:pointer;border:2px solid var(--line);border-radius:16px;padding:24px 14px;text-align:center;font-size:19px;font-weight:800;background:var(--panel2);transition:transform .06s ease, background .08s ease, border-color .08s ease}
+  .ans .sub{display:block;font-size:12px;font-weight:600;color:var(--dim);letter-spacing:1px;margin-top:5px}
+  .ans:hover{transform:translateY(-2px);border-color:var(--c9-bright)}
+  .ans:active{transform:scale(.96)}
+  .ans.correct{background:rgba(55,231,138,.18);border-color:var(--ok)}
+  .ans.wrong{background:rgba(255,92,122,.18);border-color:var(--bad)}
+  /* ---------- result ---------- */
+  .score-big{font-size:clamp(54px,10vw,96px);font-weight:900}
+  .score-big em{font-style:normal;color:var(--c9-cyan)}
+  .grade{font-size:22px;letter-spacing:3px;text-transform:uppercase}
+  .grade.star{color:var(--c9-cyan)} .grade.ready{color:var(--ok)} .grade.bench{color:var(--bad)}
+  .stats{display:flex;gap:26px;flex-wrap:wrap;justify-content:center}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 22px;text-align:center;min-width:110px}
+  .stat b{display:block;font-size:30px}
+  .stat small{color:var(--dim);letter-spacing:2px;font-size:11px;text-transform:uppercase}
+  .leaderboard{width:min(520px,92vw);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+  .leaderboard h3{letter-spacing:3px;color:var(--c9-cyan);font-size:15px;text-transform:uppercase;margin-bottom:10px}
+  .lb-row{display:flex;gap:10px;align-items:center;padding:8px 6px;border-radius:8px;font-size:16px}
+  .lb-row.you{background:rgba(47,91,255,.25);border:1px solid var(--c9-bright)}
+  .lb-rank{flex:0 0 34px;color:var(--dim);font-weight:800}
+  .lb-name{flex:1;letter-spacing:1px;font-weight:700}
+  .lb-score{font-weight:900;color:var(--c9-cyan)}
+  .lb-acc{flex:0 0 70px;text-align:right;color:var(--dim);font-size:13px}
+  .foot{color:var(--dim);font-size:12px;letter-spacing:1px;text-align:center;margin-top:2px}
+  .flash{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .15s ease}
+  .flash.good{background:radial-gradient(circle at 50% 60%, rgba(55,231,138,.28), transparent 60%)}
+  .flash.bad{background:radial-gradient(circle at 50% 60%, rgba(255,92,122,.30), transparent 60%)}
+  .flash.on{opacity:1}
+  .toast{font-size:clamp(40px,8vw,72px);font-weight:900;letter-spacing:2px}
+  .toast.good{color:var(--ok)} .toast.bad{color:var(--bad)}
+  .toast-bar{min-height:1.3em}
+</style>
+</head>
+<body>
+<div id="flash" class="flash"></div>
+<div id="app">
+
+  <!-- ============ TITLE ============ -->
+  <div id="screen-title" class="screen on">
+    <div class="brand"><span><span class="dot c9"></span>CLOUD9</span><span><span class="dot jb"></span>JETBRAINS AIR</span></div>
+    <h1>C<span class="call">A</span>LL<br><span class="it">IT</span></h1>
+    <div class="subtitle">Decision-speed · Game-sense · Booth edition</div>
+    <p class="round-chip" style="margin-top:8px">5 rounds · ~2 seconds a call · one mouse</p>
+    <button class="btn big" id="btn-about" style="margin-top:10px">How to play</button>
+  </div>
+
+  <!-- ============ HOW ============ -->
+  <div id="screen-how" class="screen">
+    <h1 style="font-size:44px;letter-spacing:3px">HOW TO PLAY</h1>
+    <div class="how-card">
+      <h2>You're the IGL. Call it or lose it.</h2>
+      <div class="how-row"><div class="how-num">1</div><div><b>Read the moment</b><small>A round snapshot flashes — map, spike, agents, economy.</small></div></div>
+      <div class="how-row"><div class="how-num">2</div><div><b>Call the play</b><small>Pick the right option before the bar empties (~2s).</small></div></div>
+      <div class="how-row"><div class="how-num">3</div><div><b>Score big</b><small>Faster + correct = more points. Wrong call = zero.</small></div></div>
+      <div class="how-row"><div class="how-num">4</div><div><b>Top the board</b><small>Three letters. Local leaderboard. Beat the booth record.</small></div></div>
+    </div>
+    <div class="start-row">
+      <input class="name-input" id="initials" maxlength="3" placeholder="AAA" autocomplete="off" spellcheck="false">
+      <button class="btn big" id="btn-start">START</button>
+    </div>
+    <div class="foot">Works fully offline · no signup · resets clean between players</div>
+  </div>
+
+  <!-- ============ GAME ============ -->
+  <div id="screen-game" class="screen">
+    <div id="round-chip" class="round-chip">ROUND 1 / 5</div>
+    <div class="timerbar"><div id="timerfill" class="timerfill"></div></div>
+    <div class="toast-bar" id="toast"></div>
+    <div class="prompt" id="prompt"></div>
+    <div class="scenario" id="scenario"></div>
+    <div class="clues" id="clues"></div>
+    <div class="answers" id="answers"></div>
+  </div>
+
+  <!-- ============ RESULT ============ -->
+  <div id="screen-result" class="screen">
+    <div class="score-big"><em id="r-score">0</em></div>
+    <div class="grade" id="r-grade"></div>
+    <div class="stats">
+      <div class="stat"><b id="r-acc">0%</b><small>accuracy</small></div>
+      <div class="stat"><b id="r-best">0</b><small>fastest call</small></div>
+      <div class="stat"><b id="r-avg">0ms</b><small>avg answer</small></div>
+    </div>
+    <div class="leaderboard">
+      <h3>🏆 Local leaderboard</h3>
+      <div id="lb-list"></div>
+    </div>
+    <div class="start-row" style="margin-top:6px">
+      <button class="btn" id="btn-replay">PLAY AGAIN</button>
+      <button class="btn" id="btn-menu" style="background:var(--panel2);box-shadow:none;border:1px solid var(--line)">MENU</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   CALL IT — decision-speed & game-sense mini-game for a Cloud9 booth.
+   Self-contained: no assets, no network, deterministic scenarios.
+   Built with JetBrains Air (see /air in repo) as the agent harness.
+   ===================================================================== */
+
+/* ---------- deterministic RNG (mulberry32) so the demo is reproducible ---------- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hashSeed(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+
+var rng=mulberry32(hashSeed('callit-c9-' + new Date().toDateString()));
+
+/* ---------- scenario content ---------- */
+// maps with named callout zones (used to draw the little map + options)
+var MAPS=[
+  {name:'Ascent', colors:['#6b4d9e','#d9842f','#4d7dd9','#3ea17a'], zones:['A SITE','B SITE','MID','CT']},
+  {name:'Bind',   colors:['#c25b3a','#3a7fb0','#5b9340','#9a63c9'], zones:['A SHOWERS','B GARDEN','A LAMP','HOOKA']},
+  {name:'Haven',  colors:['#a04db0','#3a8fb0','#b08a3a','#579a50'], zones:['A LONG','B MAIN','C GARAGE','TUNNELS']},
+  {name:'Sunset', colors:['#d96f2f','#3f6fb0','#3e9a7a','#9350b0'], zones:['A MARKET','B TERRACE','MID COURTYARD','SPA']},
+];
+var AGENTS=['Jett','Raze','Sova','Breach','Killjoy','Omen','Chamber','Viper','Cypher','Neon'];
+var GUNS=[['Operator',2900],['Vandal',2900],['Phantom',2900],['Judge',1850],['Guardian',2250],['Spectre',1600]];
+var SKUS=['Buy: Operator + shield','Eco: Spectre / no shield','Force: Vandal, light shield','Save: nothing round'];
+
+/* ---------- build a scenario ---------- */
+function mkRound(idx){
+  var map=MAPS[Math.floor(rng()*MAPS.length)];
+  var kind=Math.floor(rng()*3); // 0 = site call, 1 = agent+economy, 2 = retake/trade
+  var spikeZone=Math.floor(rng()*map.zones.length);
+  var siteZone=Math.floor(rng()*map.zones.length);
+  var attacker=AGENTS[Math.floor(rng()*AGENTS.length)];
+  var siteName2=map.zones[Math.floor(rng()*map.zones.length)];
+  var enemy=AGENTS[Math.floor(rng()*AGENTS.length)];
+  var shield=['Light shield','Heavy shield','No shield'][Math.floor(rng()*3)];
+  var timeLeft=[14,22,31][Math.floor(rng()*3)]+'s';
+
+  var wrongPool=[];
+  function addWrongs(a,b,exclude){
+    [a,b].forEach(function(v){
+      if(v!==exclude && wrongPool.indexOf(v)<0 && wrongPool.length<8) wrongPool.push(v);
+    });
+  }
+
+  var prompt, answers=[], svg, clues=[], correctIdx;
+
+  if(kind===0){
+    prompt='SPIKE PLANTED — where do you call it?';
+    map.zones.forEach(function(z,i){ if(i!==spikeZone && answers.length<3) answers.push(z); });
+    answers=shuffle(answers.concat([map.zones[spikeZone]]));
+    correctIdx=answers.indexOf(map.zones[spikeZone]);
+    clues=['Map: '+map.name,'Attacker: '+attacker,'Default plant'];
+    svg=drawMap(map,spikeZone,null);
+  } else if(kind===1){
+    var gun=GUNS[Math.floor(rng()*GUNS.length)];
+    var creds=1200+Math.floor(rng()*5)*500; // 1200..3200
+    // economy logic: shield state decides the correct buy
+    var hasArmor=shield!=='No shield';
+    prompt='CLUTCH BUY — '+creds+' creds. What do you buy for '+attacker+'?';
+    var buyFull, buyLite, buyEco, buySave;
+    if(creds>=2900 && hasArmor){ buyFull='Rifle: '+(gun[0]==='Operator'?'Vandal':gun[0])+' + full kit'; buyLite='Force: '+gun[0]+', light shield'; buyEco='Eco: Spectre / no shield'; buySave='Save: nothing round'; }
+    else if(creds>=1900){ buyFull='Budget rifle: Guardian + light shield'; buyLite='Force: Spectre + shields'; buyEco='Eco: Spectre / no shield'; buySave='Save: nothing round'; }
+    else { buyFull='Budget rifle: Guardians + shields'; buyLite='Force: Light pistol round'; buyEco='Eco: Spectre / no shield'; buySave='Save: nothing round'; }
+    var ops=[buyFull,buyLite,buyEco,buySave];
+    answers=ops.slice(0);
+    correctIdx=0;
+    if(creds>=2900 && hasArmor) correctIdx=0;            // full rifle buy
+    else if(creds>=1900) correctIdx=1;                   // force / budget
+    else correctIdx=3;                                   // save
+    answers=shuffle(answers);
+    correctIdx=answers.indexOf(ops[correctIdx]);
+    clues=['Agent: '+attacker,'Role: Duelist','Armor: '+shield+' | '+timeLeft+' to next round'];
+    svg=drawAgent(attacker,gun[0], shield!=='No shield');
+  } else {
+    var tradeZone=Math.floor(rng()*map.zones.length);
+    prompt=map.zones[siteZone]+' SITE — '+enemy+' flanking. What\'s the call?';
+    var ops=['HOLD — one tap, clear '+map.zones[tradeZone],'ROTATE — stack A fast','FLASH + RETREAT to CT','LURK pick on flank'];
+    answers=ops.slice(0);
+    correctIdx=3; // lurk pick = the "game sense" read
+    answers=shuffle(answers);
+    correctIdx=answers.indexOf(ops[3]);
+    clues=['Attackers: 3 on site',''+enemy+' flanking via '+map.zones[tradeZone]+'',''+timeLeft+' in round'];
+    svg=drawMap(map,null,tradeZone);
+  }
+
+  return {map:map, kind:kind, prompt:prompt, answers:answers, correctIdx:correctIdx, svg:svg, clues:clues};
+}
+
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(rng()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+/* ---------- draw the little tactical map (inline SVG, deterministic) ---------- */
+function drawMap(map, spikeZone, enemyZone){
+  var W=760,H=260,Z=8;
+  var cells=[];
+  var s='';
+  s+='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" style="background:#0a1533">';
+  // grid cells with per-zone tint
+  var cols=9, rows=3;
+  for(var r=0;r<rows;r++){
+    for(var c=0;c<cols;c++){
+      var zId=Math.floor(rng()*map.zones.length);
+      s+='<rect x="'+(c*(W/cols)+4)+'" y="'+(r*(H/rows)+4)+'" width="'+(W/cols-8)+'" height="'+(H/rows-8)+'" rx="8" fill="'+map.colors[zId]+'" opacity="0.18" stroke="rgba(255,255,255,.06)"/>';
+      cells.push({x:c,y:r,z:zId});
+    }
+  }
+  // zone labels
+  ['A SITE','B SITE','MID','CT'].forEach(function(z,i){
+    var cx=60+i*220, cy=H-24;
+    s+='<text x="'+cx+'" y="'+cy+'" fill="#9fb1d6" font-size="11" font-weight="700" letter-spacing="1">'+z+'</text>';
+  });
+  // spike icon — place in the zone's column so it matches the callout label
+  if(spikeZone!==null && spikeZone>=0 && spikeZone<4){
+    var sx=60+spikeZone*220, sy=H/2;
+    s+='<circle cx="'+sx+'" cy="'+sy+'" r="13" fill="none" stroke="#ff5c7a" stroke-width="3"/>';
+    s+='<circle cx="'+sx+'" cy="'+sy+'" r="5" fill="#ff5c7a"/>';
+    s+='<text x="'+(sx-30)+'" y="'+(sy-20)+'" fill="#ff5c7a" font-size="12" font-weight="800">SPIKE</text>';
+  }
+  // enemy flank icon — place in the zone's column
+  if(enemyZone!==null && enemyZone>=0 && enemyZone<4){
+    var ex=60+enemyZone*220, ey=H/2;
+    s+='<path d="M'+ex+' '+(ey-12)+' L'+(ex+10)+' '+(ey+10)+' L'+ex+' '+(ey+5)+' L'+(ex-10)+' '+(ey+10)+' Z" fill="#37e7ff"/>';
+    s+='<text x="'+(ex-42)+'" y="'+(ey-20)+'" fill="#37e7ff" font-size="12" font-weight="800">FLANK</text>';
+  }
+  s+='</svg>';
+  return s;
+}
+
+/* ---------- draw the agent + buy card ---------- */
+function drawAgent(agent, gun, hasArmor){
+  var s='<svg viewBox="0 0 760 260" xmlns="http://www.w3.org/2000/svg" style="background:linear-gradient(135deg,#0b1a3a,#162a5c)">';
+  s+='<circle cx="380" cy="110" r="54" fill="rgba(47,91,255,.24)" stroke="#2f5bff" stroke-width="3"/>';
+  s+='<circle cx="380" cy="110" r="30" fill="#0f2148"/><text x="380" y="120" text-anchor="middle" fill="#eaf2ff" font-size="34" font-weight="900">'+agent[0]+'</text>';
+  s+='<text x="380" y="176" text-anchor="middle" fill="#37e7ff" font-size="22" font-weight="800" letter-spacing="2">'+agent.toUpperCase()+'</text>';
+  // armor pips
+  var armorTxt = hasArmor ? '● ARMOR ●' : '○ NO ARMOR ○';
+  s+='<text x="380" y="204" text-anchor="middle" fill="'+(hasArmor?'#37e78a':'#ff5c7a')+'" font-size="14" font-weight="800" letter-spacing="2">'+armorTxt+'</text>';
+  // weapon plate
+  s+='<rect x="290" y="216" width="180" height="34" rx="9" fill="#37e78a" opacity="0.9"/>';
+  s+='<text x="380" y="240" text-anchor="middle" fill="#0a1533" font-size="15" font-weight="900">'+gun.toUpperCase()+'</text>';
+  s+='</svg>';
+  return s;
+}
+
+/* ---------- game state ---------- */
+var state={rounds:5, i:0, score:0, correct:0, total:0, fast:9999, mean:[], timeout:1900};
+var results=[];
+const LS_KEY='callit-c9-board';
+
+function loadBoard(){ try{var r=JSON.parse(localStorage.getItem(LS_KEY)||'[]');return Array.isArray(r)?r:[];}catch(e){return[];} }
+function saveBoard(b){ try{localStorage.setItem(LS_KEY,JSON.stringify(b.slice(0,12)));}catch(e){} }
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});
+  document.getElementById('screen-'+id).classList.add('on');
+  if(id==='game') compStart();
+}
+
+document.getElementById('btn-about').addEventListener('click',function(){show('how')});
+document.getElementById('btn-start').addEventListener('click',function(){startGame()});
+document.getElementById('btn-replay').addEventListener('click',function(){startGame()});
+document.getElementById('btn-menu').addEventListener('click',function(){show('title')});
+
+/* ---------- run a full game ---------- */
+function startGame(){
+  state.i=0;state.score=0;state.correct=0;state.total=0;state.fast=9999;state.mean=[];
+  show('game');
+  compStart();
+}
+var isRound; 
+function compStart(){
+  isRound=true;
+  document.getElementById('round-chip').textContent='ROUND '+(state.i+1)+' / '+state.rounds;
+  document.getElementById('toast').textContent='';
+  var sc=mkRound(state.i);
+  state.cur=sc;
+  renderRound(sc);
+  startTimer();
+}
+function renderRound(sc){
+  document.getElementById('prompt').innerHTML=sc.prompt.replace(/(SPIKE PLANTED|CLUTCH BUY|SITE|the call)/g,'<span class="hl">$1</span>');
+  document.getElementById('scenario').innerHTML=sc.svg;
+  var cl=document.getElementById('clues'); cl.innerHTML='';
+  sc.clues.forEach(function(c){var d=document.createElement('span');d.className='clue';d.innerHTML=c;cl.appendChild(d);});
+  var ab=document.getElementById('answers'); ab.innerHTML='';
+  sc.answers.forEach(function(a,i){
+    var b=document.createElement('button');
+    b.className='ans';
+    b.setAttribute('data-i',i);
+    b.innerHTML=a;
+    b.addEventListener('click',function(){pick(i)});
+    ab.appendChild(b);
+  });
+  // reset timer fill
+  document.getElementById('timerfill').style.transition='none';
+  document.getElementById('timerfill').style.transform='scaleX(1)';
+}
+var t0=0,tmHandle;
+function startTimer(){
+  t0=performance.now();
+  var fill=document.getElementById('timerfill');
+  // restart transition
+  requestAnimationFrame(function(){
+    fill.style.transition='transform '+state.timeout+'ms linear';
+    // one frame later scale to 0
+    requestAnimationFrame(function(){ fill.style.transform='scaleX(0)'; });
+  });
+  tmHandle=setTimeout(function(){ timeUp() }, state.timeout);
+}
+function stopTimer(){ clearTimeout(tmHandle); }
+
+function markAnswer(btnIdx,correct){
+  var btns=document.querySelectorAll('#answers .ans');
+  btns.forEach(function(b,i){ b.disabled=true; b.classList.remove('correct','wrong'); });
+  if(correct && btnIdx>=0){
+    btns[btnIdx].classList.add('correct');
+  } else if(btnIdx>=0){
+    btns[btnIdx].classList.add('wrong');
+    // highlight the one that was right
+    var c=state.cur.correctIdx;
+    document.querySelectorAll('#answers .ans').forEach(function(b,i){ if(i===c)b.classList.add('correct'); });
+  } else {
+    // timeout: reveal the correct call
+    var c=state.cur.correctIdx;
+    document.querySelectorAll('#answers .ans').forEach(function(b,i){ if(i===c)b.classList.add('correct'); });
+  }
+  flash(correct?'good':'bad');
+  document.getElementById('toast').textContent=(btnIdx>=0?(correct?'CALLED ✓':'WHIFFED ✗'):'TIME — WHIFFED ✗');
+}
+
+function pick(i){
+  if(!isRound) return; isRound=false;
+  stopTimer();
+  var dt=performance.now()-t0;
+  var ok = (i===state.cur.correctIdx);
+  state.total++;
+  state.mean.push(dt);
+  if(dt<state.fast) state.fast=dt;
+  markAnswer(i,ok);
+  if(ok){ state.correct++; var timeBonus=Math.max(0,Math.round((state.timeout-dt)/state.timeout*100)); state.score+=(100+timeBonus); }
+  setTimeout(next,900);
+}
+function timeUp(){
+  if(!isRound) return; isRound=false;
+  stopTimer();
+  state.total++;
+  markAnswer(-1,false);
+  document.getElementById('toast').textContent='TIME — WHIFFED ✗';
+  setTimeout(next,900);
+}
+function next(){
+  state.i++;
+  if(state.i>=state.rounds){ finish(); } else { compStart(); }
+}
+function flash(good){
+  var f=document.getElementById('flash');
+  f.className='flash '+(good?'good':'bad')+' on';
+  setTimeout(function(){ f.className='flash '+(good?'good':'bad'); },120);
+}
+function finish(){
+  var acc=Math.round(100*state.correct/state.total);
+  var avg=state.mean.length?Math.round(state.mean.reduce(function(a,b){return a+b},0)/state.mean.length):0;
+  var grade= '' ; 
+  if(acc>=80) grade='COMMS STAR — CLOUD9 READY';
+  else if(acc>=50) grade='BENCHED — RUN IT BACK';
+  else grade='WARM-UP NEEDED';
+  document.getElementById('r-score').textContent=state.score;
+  document.getElementById('r-acc').textContent=acc+'%';
+  document.getElementById('r-avg').textContent=avg+'ms';
+  document.getElementById('r-best').textContent=state.fast===9999?0:Math.round(state.fast)+'ms';
+  var g=document.getElementById('r-grade');
+  g.textContent=grade;
+  g.className='grade '+(acc>=80?'star':(acc>=50?'ready':'bench'));
+  // record + rerank
+  var name=(document.getElementById('initials').value||'AAA').toUpperCase().slice(0,3);
+  var board=loadBoard();
+  board.push({n:name,s:state.score,a:acc,d:new Date().toISOString()});
+  board.sort(function(x,y){return y.s-x.s|| y.a-x.a});
+  board=board.slice(0,12);
+  saveBoard(board);
+  renderLB(board);
+  show('result');
+}
+function renderLB(board){
+  var el=document.getElementById('lb-list'); el.innerHTML='';
+  var myName=(document.getElementById('initials').value||'AAA').toUpperCase().slice(0,3);
+  var rank=[1,2,3,4,5,6,7,8,9,10,11,12];
+  board.forEach(function(r,i){
+    var d=document.createElement('div');
+    d.className='lb-row'+(r.n===myName && i<3?' you':'');
+    d.innerHTML='<span class="lb-rank">'+(i+1)+'</span><span class="lb-name">'+r.n+'</span><span class="lb-acc">'+r.a+'%</span><span class="lb-score">'+r.s+'</span>';
+    el.appendChild(d);
+  });
+  if(!board.length){ el.innerHTML='<div class="foot" style="padding:8px">No runs yet — be the first.</div>'; }
+}
+
+// primer: render empty board + a title hint
+renderLB(loadBoard());
+</script>
+</body>
+</html>

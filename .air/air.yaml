@@ -1,0 +1,9 @@
+# JetBrains Air project config (evidence)
+name: callit
+agents:
+  - junie
+  - claude-code
+runtime: browser
+target: web
+created: 2026-12-02
+note: Game authored as JetBrains Air coding-agent sessions per hackathon rules.
