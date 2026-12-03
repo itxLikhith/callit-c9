@@ -53,6 +53,14 @@ the round timer.
   window and it updates live (BroadcastChannel) as players finish; serve over
   HTTP for the cross-window live link (`python -m http.server`).
 
+## Demo video & live demo
+
+- **Demo video (2:14):** https://youtu.be/HPKwBrFPKr8 — motion-designed promo built with
+  HyperFrames + GSAP, voiceover via edge-tts, built around the real game screens.
+  Local file: `callit-demo-1080p.mp4` (also `video/callit-demo-1080p.mp4`).
+- **Live demo:** https://itxlikhith.github.io/callit-c9/ — the exact single-file game,
+  playable in a browser (GitHub Pages of this repo).
+
 ## Setup & run
 
 No build step, no server, no dependencies. Double-click `index.html`:

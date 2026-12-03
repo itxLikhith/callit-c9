@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<title>CALL IT — Cloud9 x JetBrains demo</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<link
+  href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Inter:wght@500;700&family=JetBrains+Mono:wght@500;700&display=block"
+  rel="stylesheet"
+/>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body{ margin:0; width:1920px; height:1080px; overflow:hidden;
+    background:#070a12; font-family:"Inter",sans-serif; color:#eaf2ff; }
+  .bg{ position:absolute; inset:0; background:
+    radial-gradient(900px 620px at 50% 38%, rgba(47,91,255,.20), transparent 62%),
+    radial-gradient(700px 480px at 78% 82%, rgba(77,216,255,.10), transparent 60%),
+    #070a12;
+    z-index:0; }
+  .gridline{ position:absolute; inset:0; z-index:0; opacity:.5;
+    background-image:linear-gradient(rgba(120,160,255,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(120,160,255,.05) 1px, transparent 1px);
+    background-size:64px 64px; }
+  .scene{ position:absolute; top:0; left:0; width:100%; height:100%; z-index:2;
+    opacity:0; visibility:hidden; }
+  .disp{ font-family:"Barlow Condensed",sans-serif; font-weight:900;
+    text-transform:uppercase; letter-spacing:.5px; line-height:.95; }
+  .mono{ font-family:"JetBrains Mono",monospace; }
+  .head-band{ position:absolute; left:120px; right:120px; top:70px; }
+  .head-kicker{ font-family:"JetBrains Mono",monospace; font-weight:700;
+    font-size:26px; letter-spacing:6px; text-transform:uppercase;
+    color:#4fd8ff; margin-bottom:16px; }
+  .head-main{ font-size:104px; }
+  .head-sub{ font-family:"Inter",sans-serif; font-weight:500; font-size:34px;
+    color:#b9c6e2; margin-top:18px; max-width:1120px; letter-spacing:.2px; }
+  .bezel{ position:absolute; left:50%; top:200px; transform:translateX(-50%);
+    width:1220px; height:720px; background:#0a0a12; border:1px solid rgba(120,160,255,.28);
+    border-radius:22px; padding:18px; box-shadow:0 40px 120px rgba(0,0,0,.6),
+      0 0 0 1px rgba(255,255,255,.04) inset, 0 0 90px rgba(47,91,255,.12); }
+  .bezel .bar{ display:flex; align-items:center; gap:8px; padding:0 4px 14px; }
+  .bezel .bar i{ width:12px; height:12px; border-radius:50%; display:inline-block; }
+  .bezel img{ width:100%; height:auto; border-radius:10px; display:block; }
+  .caption-band{ position:absolute; left:0; right:0; bottom:56px; z-index:5;
+    display:flex; justify-content:center; }
+  .caption-chip{ font-family:"Barlow Condensed",sans-serif; font-weight:800;
+    font-size:48px; letter-spacing:1px; text-transform:uppercase;
+    color:#eaf2ff; background:rgba(7,10,18,.9); border:1px solid rgba(79,216,255,.35);
+    border-left:6px solid #4fd8ff; padding:12px 38px; border-radius:0 14px 14px 0;
+    box-shadow:0 10px 40px rgba(0,0,0,.5); }
+  .tag{ font-family:"JetBrains Mono",monospace; font-weight:700; letter-spacing:4px;
+    font-size:24px; padding:10px 22px; border-radius:999px; border:1px solid rgba(79,216,255,.4);
+    color:#4fd8ff; background:rgba(10,21,51,.7); text-transform:uppercase; }
+  .cards{ position:absolute; left:120px; right:120px; top:250px; display:flex;
+    gap:40px; justify-content:space-between; }
+  .card{ width:520px; background:rgba(10,21,51,.55); border:1px solid rgba(120,160,255,.22);
+    border-radius:18px; padding:36px 34px; }
+  .card .big{ font-size:120px; }
+  .card .cap{ font-family:"Inter",sans-serif; font-size:30px; color:#c3cee8;
+    font-weight:500; margin-top:10px; line-height:1.25; }
+  .card .k{ font-family:"JetBrains Mono",monospace; font-size:20px; letter-spacing:3px;
+    color:#4fd8ff; text-transform:uppercase; margin-bottom:8px; }
+  .repo-card{ position:absolute; left:50%; top:250px; transform:translateX(-50%);
+    width:1240px; background:rgba(17,8,40,.55); border:1px solid rgba(167,139,250,.35);
+    border-radius:18px; padding:44px 48px; }
+  .repo-line{ font-family:"JetBrains Mono",monospace; font-size:30px; line-height:2.1;
+    color:#d9c9ff; white-space:nowrap; }
+  .repo-line b{ color:#a78bfa; }
+  .repo-line .ok{ color:#37e78a; }
+  .code-row{ display:flex; align-items:center; gap:18px; }
+  .code-badge{ font-family:"JetBrains Mono",monospace; font-size:26px; font-weight:700;
+    padding:8px 18px; border-radius:8px; background:#a78bfa; color:#17083a; }
+  .cta-row{ position:absolute; left:0; right:0; top:350px; display:flex; flex-direction:column;
+    align-items:center; gap:28px; }
+</style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="main"
+    data-start="0"
+    data-duration="134"
+    data-width="1920"
+    data-height="1080"
+    style="position:absolute;inset:0"
+  >
+  <div class="bg"></div>
+  <div class="gridline"></div>
+
+  <!-- ============ SCENE 1: PROBLEM (0.5-16.3) ============ -->
+  <div class="scene" data-scene="s1" data-start="0.5" data-duration="15.8">
+    <div class="head-band">
+      <div class="head-kicker clip">every booth has one</div>
+      <div class="head-main disp clip">Aim trainers test<br/><span style="color:#ff5c7a">reaction.</span></div>
+      <div class="head-sub clip">But tournaments are won on something slower,<br/>harder, and rarer — the split-second call.</div>
+    </div>
+  </div>
+
+  <!-- ============ SCENE 2: INTRO CALL IT (16.4-22.1) ============ -->
+  <div class="scene" data-scene="s2" data-start="16.4" data-duration="5.7">
+    <div style="position:absolute;left:0;right:0;top:430px;text-align:center">
+      <div class="head-kicker clip" style="text-align:center">that's the game sense pros have</div>
+      <div class="disp clip" style="font-size:150px;letter-spacing:8px">C<span style="color:#4fd8ff">A</span>LL <span style="color:#4fd8ff">IT</span></div>
+      <div class="mono clip" style="font-size:34px;color:#b9c6e2;margin-top:10px">read the moment · call the play · score</div>
+    </div>
+  </div>
+
+  <!-- ============ SCENE 3: THE GAME (22.3-30.6) ============ -->
+  <div class="scene" data-scene="s3" data-start="22.3" data-duration="8.3">
+    <div style="position:absolute;left:120px;top:70px"><span class="tag clip">the game</span></div>
+    <div class="bezel">
+      <div class="bar"><i style="background:#ff5c7a"></i><i style="background:#fbbf24"></i><i style="background:#37e78a"></i></div>
+      <img id="s3-img" data-attr="s3img" alt="CALL IT gameplay" />
+    </div>
+  </div>
+
+  <!-- ============ SCENE 4: SPIKE ROUND (30.9-46.6) ============ -->
+  <div class="scene" data-scene="s4" data-start="30.9" data-duration="15.7">
+    <div style="position:absolute;left:120px;top:70px"><span class="tag clip">round one · the spike</span></div>
+    <div class="bezel" style="width:1200px;height:700px;top:190px">
+      <div class="bar"><i style="background:#ff5c7a"></i><i style="background:#fbbf24"></i><i style="background:#37e78a"></i></div>
+      <img id="s4-img" data-attr="s4img" alt="spike round" />
+    </div>
+  </div>
+
+  <!-- ============ SCENE 5: CLUTCH BUY (46.9-63.1) ============ -->
+  <div class="scene" data-scene="s5" data-start="46.9" data-duration="16.2">
+    <div style="position:absolute;left:120px;top:70px"><span class="tag clip">round two · the clutch buy</span></div>
+    <div class="bezel" style="width:1200px;height:700px;top:190px">
+      <div class="bar"><i style="background:#ff5c7a"></i><i style="background:#fbbf24"></i><i style="background:#37e78a"></i></div>
+      <img id="s5-img" data-attr="s5img" alt="clutch buy round" />
+    </div>
+  </div>
+
+  <!-- ============ SCENE 6: ROTATION (63.4-75.7) ============ -->
+  <div class="scene" data-scene="s6" data-start="63.4" data-duration="12.3">
+    <div style="position:absolute;left:120px;top:70px"><span class="tag clip">round three · the rotation</span></div>
+    <div class="bezel" style="width:1200px;height:700px;top:190px">
+      <div class="bar"><i style="background:#ff5c7a"></i><i style="background:#fbbf24"></i><i style="background:#37e78a"></i></div>
+      <img id="s6-img" data-attr="s6img" alt="rotation round" />
+    </div>
+  </div>
+
+  <!-- ============ SCENE 7: SCORING + LEADERBOARD (76.0-90.9) ============ -->
+  <div class="scene" data-scene="s7" data-start="76.0" data-duration="14.9">
+    <div class="cards">
+      <div class="card"><div class="k clip">speed × accuracy</div><div class="big disp clip" style="color:#37e78a">+bonus</div>
+        <div class="cap clip">Every call is scored for how fast and how right you were. Quick beats slow every time.</div></div>
+      <div class="card"><div class="k clip">offline</div><div class="big disp clip" style="color:#fbbf24">0</div>
+        <div class="cap clip">No login. No wifi. Just a single file and a local leaderboard.</div></div>
+      <div class="card"><div class="k clip">live board</div><div class="big disp clip" style="color:#4fd8ff">2nd</div>
+        <div class="cap clip">A second screen at the booth shows the live standings as fans take turns.</div></div>
+    </div>
+  </div>
+
+  <!-- ============ SCENE 8: SINGLE FILE / DETERMINISTIC (91.2-104.2) ============ -->
+  <div class="scene" data-scene="s8" data-start="91.2" data-duration="13.0">
+    <div class="head-band">
+      <div class="head-kicker clip">booth-built</div>
+      <div class="head-main disp clip">One file. <span style="color:#4fd8ff">Zero setup.</span></div>
+      <div class="head-sub clip">Open it and play. Rounds are deterministic — the same match<br/>
+        replays identically when a judge asks to see it again.</div>
+    </div>
+  </div>
+
+  <!-- ============ SCENE 9: JETBRAINS + JUNIE (104.5-119.4) ============ -->
+  <div class="scene" data-scene="s9" data-start="104.5" data-duration="14.9">
+    <div style="position:absolute;left:120px;top:70px"><span class="tag clip" style="border-color:rgba(167,139,250,.5);color:#a78bfa">trained by junie</span></div>
+    <div class="repo-card">
+      <div class="code-row clip"><span class="code-badge">JUNIE</span><span class="mono" style="font-size:26px;color:#c3cee8">jetbrains AI coding agent review pass</span></div>
+      <div class="repo-line clip" style="margin-top:20px"><b>commit</b> <span class="ok">✔</span> "fix game round timer initialization"</div>
+      <div class="repo-line clip"><b>trailer</b> <span class="ok">✔</span> Generated-by: Junie (JetBrains)</div>
+      <div class="repo-line clip"><b>receipt</b> <span class="ok">✔</span> .idea/ + Junie commit, in the repo</div>
+    </div>
+  </div>
+
+  <!-- ============ SCENE 10: CTA / OUTRO (119.7-133.7) ============ -->
+  <div class="scene" data-scene="s10" data-start="119.7" data-duration="14.0">
+    <div class="cta-row">
+      <div class="disp clip" style="font-size:120px;letter-spacing:2px;text-align:center">Fans aren't clicking dots.<br/>They're <span style="color:#4fd8ff">calling it.</span></div>
+      <div class="mono clip" style="font-size:36px;color:#b9c6e2">clone it · run it · beat the board</div>
+      <div class="mono clip" style="font-size:26px;color:#4fd8ff">call it, or lose it</div>
+    </div>
+  </div>
+
+  <!-- narration audio -->
+  <audio id="narration-audio" data-track-kind="audio" src="assets/narration.wav" data-start="0.5"></audio>
+
+  <script>
+    (function () {
+      const SCENES = [
+        { id: "s1", start: 0.5,  dur: 15.8 },
+        { id: "s2", start: 16.4, dur: 5.7 },
+        { id: "s3", start: 22.3, dur: 8.3 },
+        { id: "s4", start: 30.9, dur: 15.7 },
+        { id: "s5", start: 46.9, dur: 16.2 },
+        { id: "s6", start: 63.4, dur: 12.3 },
+        { id: "s7", start: 76.0, dur: 14.9 },
+        { id: "s8", start: 91.2, dur: 13.0 },
+        { id: "s9", start: 104.5, dur: 14.9 },
+        { id: "s10", start: 119.7, dur: 14.0 }
+      ];
+      const IMAGES = {
+        s3: "assets/title.png",
+        s4: "assets/spike.png",
+        s5: "assets/clutchbuy.png",
+        s6: "assets/rotation.png"
+      };
+      document.querySelectorAll("[data-attr]").forEach(function (img) {
+        const scene = img.closest(".scene").dataset.scene;
+        if (IMAGES[scene]) img.src = IMAGES[scene];
+      });
+
+      const CAPTIONS = {
+        s1:  ["every booth has one", "Aim trainers test reaction.", "but tournaments are won on decisions"],
+        s3:  ["the game", "CALL IT drops you in with ~2 seconds on the clock"],
+        s4:  ["round one · the spike", "Where do you call it? Map flashes your answer."],
+        s5:  ["round two · the clutch buy", "Full rifle? Budget? Or save? The economy read decides."],
+        s6:  ["round three · the rotation", "Hold, rotate, flash-retreat, or take the lurk pick."],
+        s7:  ["the booth", "Live leaderboard, a second screen, zero wifi"],
+        s8:  ["booth-built", "One file. Zero setup. Deterministic rounds."],
+        s9:  ["trained by junie", "Built with JetBrains tools — receipts in the repo"],
+        s10: ["call it or lose it", "Clone it. Run it. Beat the board."]
+      };
+
+      let cchip = document.createElement("div");
+      cchip.className = "caption-chip";
+      cchip.style.opacity = 0;
+      let cwrap = document.createElement("div");
+      cwrap.className = "caption-band";
+      cwrap.appendChild(cchip);
+      document.body.appendChild(cwrap);
+
+      const tl = gsap.timeline({ paused: true });
+
+      SCENES.forEach(function (sc) {
+        const sel = '[data-scene="' + sc.id + '"]';
+        tl.set(sel, { autoAlpha: 0 }, 0);
+        tl.fromTo(sel, { autoAlpha: 0, y: 34 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: "power2.out" }, sc.start + 0.18);
+        tl.to(sel, { autoAlpha: 0, duration: 0.5, ease: "power2.in" }, sc.start + sc.dur - 0.6);
+      });
+
+      SCENES.forEach(function (sc) {
+        const sel = '[data-scene="' + sc.id + '"] .clip';
+        tl.fromTo(sel, { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: "power2.out", stagger: 0.12 }, sc.start + 0.5);
+      });
+
+      Object.keys(CAPTIONS).forEach(function (sid) {
+        const sc = SCENES.find(function (s) { return s.id === sid; });
+        const mid = sc.start + sc.dur * 0.42;
+        tl.set(cchip, { innerText: CAPTIONS[sid][1], autoAlpha: 0, y: 20 }, mid);
+        tl.to(cchip, { autoAlpha: 1, y: 0, duration: 0.4, ease: "power2.out" }, mid);
+        tl.to(cchip, { autoAlpha: 0, y: -14, duration: 0.35, ease: "power2.in" }, mid + 3.6);
+      });
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    })();
+  </script>
+  </div><!-- /root -->
+</body>
+</html>

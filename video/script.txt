@@ -1,0 +1,19 @@
+Every booth at an esports event has an aim trainer. Click the dots, beat the high score, done. But that's not what wins tournaments. Winning is the split-second decision. Do we rotate? Do we buy or save? Where is that spike?
+
+That's the game sense the pros have. So we built a booth game that tests it: CALL IT.
+
+CALL IT drops you into live rounds and gives you about two seconds to make the call. Read the moment, call the play, score.
+
+Here's the spike round. The plant is somewhere on the map, your teammates are screaming for a callout. Watch the clock. Two seconds. Where do you call it? A site, B site, mid, or CT. Point, click, and the map flashes your answer.
+
+Next, the clutch buy. Your team is down to almost no credits, and your agent is dead. What do you buy? A full rifle and armor? A budget Guardian? Or do you save the round? The economy read is the difference between a comeback and a throw.
+
+And the rotation. Your enemy is flanking, three of them already on site. Hold, rotate, flash and retreat, or take the lurk pick? That's the game sense call — and it decides rounds.
+
+Every call is scored for speed and accuracy, so even a quick point is a great play. Your initials hit the local leaderboard, and a second screen at the booth shows the live standings as fans step up to beat each other.
+
+It runs from a single file, completely offline, no login, no setup — just open it and play. Rounds are deterministic, so the same match replays identically when a judge wants to see it again.
+
+And it was built with JetBrains tools you'll recognize. The round logic got a review pass from Junie, JetBrains' AI coding agent, running in the IDE — you can see the fixes and the tool receipts right in the repository.
+
+So when the booth opens, the fans aren't just clicking dots. They're calling it. Clone it, run it, beat the board. Call it, or lose it.
