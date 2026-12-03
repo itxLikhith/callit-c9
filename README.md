@@ -55,7 +55,7 @@ the round timer.
 
 ## Demo video & live demo
 
-- **Demo video (2:14):** https://youtu.be/HPKwBrFPKr8 — motion-designed promo built with
+- **Demo video (2:14, Public):** https://youtu.be/Jdtrs3-1AjY — motion-designed promo built with
   HyperFrames + GSAP, voiceover via edge-tts, built around the real game screens.
   Local file: `callit-demo-1080p.mp4` (also `video/callit-demo-1080p.mp4`).
 - **Live demo:** https://itxlikhith.github.io/callit-c9/ — the exact single-file game,
