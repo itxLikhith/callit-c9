@@ -345,7 +345,6 @@ document.getElementById('btn-menu').addEventListener('click',function(){show('ti
 function startGame(){
   state.i=0;state.score=0;state.correct=0;state.total=0;state.fast=9999;state.mean=[];
   show('game');
-  compStart();
 }
 var isRound; 
 function compStart(){
@@ -375,17 +374,18 @@ function renderRound(sc){
   document.getElementById('timerfill').style.transition='none';
   document.getElementById('timerfill').style.transform='scaleX(1)';
 }
-var t0=0,tmHandle;
+var t0=0,tmHandle,roundTimeout;
 function startTimer(){
   t0=performance.now();
+  roundTimeout=state.timeout;
   var fill=document.getElementById('timerfill');
   // restart transition
   requestAnimationFrame(function(){
-    fill.style.transition='transform '+state.timeout+'ms linear';
+    fill.style.transition='transform '+roundTimeout+'ms linear';
     // one frame later scale to 0
     requestAnimationFrame(function(){ fill.style.transform='scaleX(0)'; });
   });
-  tmHandle=setTimeout(function(){ timeUp() }, state.timeout);
+  tmHandle=setTimeout(function(){ timeUp() }, roundTimeout);
 }
 function stopTimer(){ clearTimeout(tmHandle); }
 
@@ -417,7 +417,7 @@ function pick(i){
   state.mean.push(dt);
   if(dt<state.fast) state.fast=dt;
   markAnswer(i,ok);
-  if(ok){ state.correct++; var timeBonus=Math.max(0,Math.round((state.timeout-dt)/state.timeout*100)); state.score+=(100+timeBonus); }
+  if(ok){ state.correct++; var timeBonus=Math.max(0,Math.round((roundTimeout-dt)/roundTimeout*100)); state.score+=(100+timeBonus); }
   setTimeout(next,900);
 }
 function timeUp(){
@@ -438,7 +438,7 @@ function flash(good){
   setTimeout(function(){ f.className='flash '+(good?'good':'bad'); },120);
 }
 function finish(){
-  var acc=Math.round(100*state.correct/state.total);
+  var acc=state.total?Math.round(100*state.correct/state.total):0;
   var avg=state.mean.length?Math.round(state.mean.reduce(function(a,b){return a+b},0)/state.mean.length):0;
   var grade= '' ; 
   if(acc>=80) grade='COMMS STAR — CLOUD9 READY';
