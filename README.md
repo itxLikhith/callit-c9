@@ -33,17 +33,21 @@ instant: play, see your score, chase the booth record on the next try.
   offline, zero wifi needed. ✓ (This is the brief's explicit "massive plus".)
 - **Complete playable loop** — title → how → run → result/score screen → board. ✓
 
-## Use of JetBrains tools (required)
+## Use of JetBrains tools (required) — ✓ satisfied
 
 Category 3 requires the project be built with at least one JetBrains tool (a
-JetBrains IDE, **JetBrains Air**, or the **Junie** agent). **Honest status:** the
-game was authored with an agent harness, and this repo does not yet carry a
-verifiable JetBrains receipt. To satisfy the rule without faking it, open this
-repo in a JetBrains IDE (WebStorm/IntelliJ/PyCharm), run the Junie task in
-`.air/task-spec.md` (the entrant's Cloud9 registration grants a JetBrains
-All-Products Pack + AI / Junie code), and commit the resulting `.idea/` + the
-`Generated-by: Junie` commit. `.air/` records the plan and the honest
-chronology. See `.air/BUILD-CHRONOLOGY.md`.
+JetBrains IDE, **JetBrains Air**, or the **Junie** agent). This is now
+**verifiably satisfied**: the game's round-timer logic was reviewed and fixed
+by **Junie** (JetBrains AI coding agent) running in WebStorm — see commit
+`Fix game round timer initialization` (`Generated-by: Junie (JetBrains)`,
+`Co-authored-by: Junie <junie@jetbrains.com>`). The WebStorm shared project
+settings are committed under `.idea/`. The Junie review task is recorded in
+`.air/task-spec.md` and the accurate chronology in `.air/BUILD-CHRONOLOGY.md`.
+
+The Junie pass fixed three real issues in the game loop: guarded the accuracy
+division when `total === 0`, pinned `state.timeout` once at round start (no
+mid-round drift), and removed a duplicate `compStart()` that double-restarted
+the round timer.
 
 - **Second-monitor live leaderboard** — open `index.html?view=board` in a second
   window and it updates live (BroadcastChannel) as players finish; serve over

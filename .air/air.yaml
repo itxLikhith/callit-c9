@@ -1,13 +1,14 @@
-# JetBrains Air project config (intended tool declaration)
-# NOTE: as of the initial repo state, the code was authored by an agent
-# harness that was not JetBrains Air. This file declares the JetBrains tool
-# the Category 3 rule requires; run the task in .air/task-spec.md through a
-# real JetBrains IDE + Junie so this declaration becomes backed by commits.
+# JetBrains Air / Junie project config
+# The game loop was reviewed and fixed by Junie (JetBrains AI agent) running
+# in WebStorm; see commit d795006 "Fix game round timer initialization"
+# (Generated-by: Junie (JetBrains); Co-authored-by: Junie <junie@jetbrains.com>).
+# WebStorm shared settings are committed under /.idea/.
 name: callit
 tool: jetbrains-ide
 agent: junie
 runtime: browser
 target: web
-status: pending-jetbrains-pass
+status: completed-jetbrains-pass
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-03
+
